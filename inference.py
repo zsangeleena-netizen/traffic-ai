@@ -1,24 +1,45 @@
+
+from environment import TrafficEnv
 import random
 
-while True:
-    ambulance = random.choice([True, False])
-    accident = random.choice([True, False])
+def run_task(level):
+    env = TrafficEnv(level)
+    state = env.reset()
 
-    if ambulance:
-        print("🚑 Ambulance detected → clearing traffic")
-        action = 0  # prioritize lane
+    total_reward = 0
+    steps = 0
 
-    elif accident:
-        print("🚨 Accident detected → notifying authorities")
-        action = 1
+    while True:
+        ambulance = random.choice([True, False])
+        accident = random.choice([True, False])
 
-    else:
-        action = 0 if state[0] > state[1] else 1
+        if ambulance:
+            print("🚑 Ambulance detected → clearing traffic")
+            action = 0
 
-    state, reward, done = env.step(action)
+        elif accident:
+            print("🚨 Accident detected → notifying authorities")
+            action = 1
 
-    total_reward += reward
-    steps += 1
+        else:
+            action = 0 if state[0] > state[1] else 1
 
-    if done or steps > 20:
-        break
+        state, reward, done = env.step(action)
+
+        total_reward += reward
+        steps += 1
+
+        if done or steps > 20:
+            break
+
+    return max(0, min(1, total_reward / 100))
+
+
+print("start")
+
+for level in ["easy", "medium", "hard"]:
+    print("step:", level)
+    score = run_task(level)
+    print(level, ":", score)
+
+print("end")
